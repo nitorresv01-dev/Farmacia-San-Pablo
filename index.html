@@ -348,7 +348,7 @@
         
         let allProducts = [];
         let filteredProducts = [];
-        let principioMap = {}; // Mapa rápido para botón de Alternativas
+        let principioMap = {}; // Mapa rápido por principio + dosis + forma farmacéutica
         let imagenesBD = {}; 
         let currentPage = 1;
         const itemsPerPage = 24; 
@@ -531,7 +531,7 @@
         }
 
         // ==========================================
-        // ANÁLISIS AUTOMÁTICO ARTÍCULO 45 C
+        // ANÁLISIS AUTOMÁTICO ARTÍCULO 45 C + DOSIS/FORMA
         // ==========================================
         function analizarArt45C(nombre, lab, precio, principioCSV) {
             const upper = (nombre || "").toUpperCase();
@@ -577,7 +577,23 @@
                 }
             }
 
-            return { esBioequivalente, principio, dosis, presentacion, precioUnidadTexto, precioUnidadValor };
+            // Normalizar dosis (ej: 1G / 1GR -> 1000MG, 0.5G -> 500MG)
+            let dosisNorm = dosis.replace(",", ".");
+            if (/^1(?:\.0+)?GR?$/.test(dosisNorm)) dosisNorm = "1000MG";
+            else if (/^0\.5GR?$/.test(dosisNorm)) dosisNorm = "500MG";
+
+            // Grupo de forma farmacéutica / vía
+            let formaGrupo = "ORAL_SOLIDO";
+            if (/\b(MAST|MASTICABLE|INFANTIL|PEDIATRIC)/.test(upper)) formaGrupo = "INFANTIL_MAST";
+            else if (/\b(JBE|JARABE|GTS|GOTAS|SUSP|SOL\.?ORAL|ELIXIR)/.test(upper) && !/\b(NAS|NASAL|OFT|OTIC)\b/.test(upper)) formaGrupo = "LIQUIDO_ORAL";
+            else if (/\b(NAS|NASAL)\b/.test(upper)) formaGrupo = "NASAL";
+            else if (/\b(INH|INHAL|HFA|DISKUS|AEROSOL)\b/.test(upper)) formaGrupo = "INHALATORIO";
+            else if (/\b(OFT|OFTALM|COLIRIO)\b/.test(upper)) formaGrupo = "OFTALMICO";
+            else if (/\b(CR|CREMA|GEL|UNG|POMADA|LOCION|LOC)\b/.test(upper)) formaGrupo = "TOPICO";
+            else if (/\b(SUP|SUPOSITORIO|OVU|OVULO)\b/.test(upper)) formaGrupo = "SUPOSITORIO_OVULO";
+            else if (/\b(AMP|AMPOLLA|INY|INYECTABLE|JERINGA)\b/.test(upper)) formaGrupo = "INYECTABLE";
+
+            return { esBioequivalente, principio, dosis, dosisNorm, formaGrupo, presentacion, precioUnidadTexto, precioUnidadValor };
         }
 
         async function cargarBasesDeDatos() {
@@ -668,6 +684,10 @@
                     const codigoNorm = normalizar(codigoInterno);
                     const barcodeNorm = normalizar(codigoBarras);
 
+                    const altKey = (principioNorm.length >= 3 && meta.dosisNorm)
+                        ? `${principioNorm}|${meta.dosisNorm}|${meta.formaGrupo}`
+                        : "";
+
                     const prodObj = {
                         id: "p_" + i,
                         lab: labName,
@@ -679,6 +699,7 @@
                         barcode: codigoBarras,
                         cvSku: cvSku,
                         ...meta,
+                        altKey,
                         nombreNorm,
                         principioNorm,
                         searchable: `${nombreNorm} ${labNorm} ${principioNorm} ${codigoNorm} ${barcodeNorm}`
@@ -686,10 +707,9 @@
 
                     tempProducts.push(prodObj);
 
-                    // Índice rápido por principio activo para alternativas
-                    if (principioNorm.length >= 3) {
-                        if (!principioMap[principioNorm]) principioMap[principioNorm] = [];
-                        principioMap[principioNorm].push(prodObj);
+                    if (altKey) {
+                        if (!principioMap[altKey]) principioMap[altKey] = [];
+                        principioMap[altKey].push(prodObj);
                     }
                 }
             }
@@ -754,9 +774,9 @@
         // ==========================================
         function openAlternativesModal(productId) {
             const baseProd = allProducts.find(p => p.id === productId);
-            if (!baseProd || !baseProd.principioNorm) return;
+            if (!baseProd || !baseProd.altKey) return;
 
-            const alts = (principioMap[baseProd.principioNorm] || [])
+            const alts = (principioMap[baseProd.altKey] || [])
                 .filter(p => p.id !== baseProd.id)
                 .sort((a, b) => {
                     if (a.disponible !== b.disponible) return a.disponible ? -1 : 1;
@@ -764,13 +784,13 @@
                 });
 
             document.getElementById('altModalTitle').textContent = baseProd.nombre;
-            document.getElementById('altModalSubtitle').textContent = `Principio activo: ${baseProd.principio} · ${alts.length} alternativa${alts.length === 1 ? '' : 's'} en catálogo`;
+            document.getElementById('altModalSubtitle').textContent = `${baseProd.principio} ${baseProd.dosisNorm} · ${alts.length} alternativa${alts.length === 1 ? '' : 's'} equivalente${alts.length === 1 ? '' : 's'}`;
 
             const list = document.getElementById('altModalList');
             const activeQuote = getActiveQuote();
 
             if (alts.length === 0) {
-                list.innerHTML = `<p class="text-center text-sm text-gray-500 py-8">No se encontraron otras alternativas registradas con este principio activo.</p>`;
+                list.innerHTML = `<p class="text-center text-sm text-gray-500 py-8">No se encontraron otras alternativas equivalentes registradas.</p>`;
             } else {
                 list.innerHTML = alts.map(alt => {
                     const qty = activeQuote.items.find(i => i.id === alt.id)?.cantidad || 0;
@@ -780,10 +800,6 @@
 
                     const beTxt = alt.esBioequivalente
                         ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-extrabold">B.E.</span>`
-                        : '';
-
-                    const sameDoseTxt = (alt.dosis && baseProd.dosis && alt.dosis === baseProd.dosis)
-                        ? `<span class="bg-blue-100 text-spBlueDark px-1.5 py-0.5 rounded text-[10px] font-bold">Misma dosis</span>`
                         : '';
 
                     const actionBtn = alt.disponible
@@ -799,7 +815,6 @@
                                 <span class="text-[10px] font-black text-gray-400 uppercase">${alt.lab}</span>
                                 ${stockTxt}
                                 ${beTxt}
-                                ${sameDoseTxt}
                             </div>
                             <p class="text-xs sm:text-sm font-bold text-gray-800 leading-snug">${alt.nombre}</p>
                             ${alt.precioUnidadTexto ? `<p class="text-[11px] font-semibold text-gray-500 mt-0.5">${alt.precioUnidadTexto}</p>` : ''}
@@ -860,8 +875,8 @@
                     ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border border-amber-300"><i class="fa-solid fa-certificate text-amber-500 mr-0.5"></i> B.E.</span>`
                     : '';
 
-                // Botoncito amarillo de Alternativas (solo si existen otros productos con el mismo principio activo)
-                const altCount = item.principioNorm && principioMap[item.principioNorm] ? principioMap[item.principioNorm].length - 1 : 0;
+                // Botón amarillo de Alternativas (mismo principio activo + misma dosis + misma forma)
+                const altCount = item.altKey && principioMap[item.altKey] ? principioMap[item.altKey].length - 1 : 0;
                 let altButtonHtml = altCount > 0
                     ? `<button onclick="openAlternativesModal('${item.id}')" class="bg-amber-400 hover:bg-amber-500 text-amber-950 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase shadow-sm transition inline-flex items-center gap-1 cursor-pointer" title="Ver alternativas y bioequivalentes"><i class="fa-solid fa-repeat"></i> Alternativas (${altCount})</button>`
                     : '';
@@ -1045,7 +1060,6 @@
         }
         
         function renderCartModal() {
-            // Render pestañas de boletas
             const tabsCont = document.getElementById('quoteTabsContainer');
             tabsCont.innerHTML = quotes.map(qt => {
                 const isActive = qt.id === activeQuoteId;
@@ -1066,7 +1080,6 @@
                 </button>
             `;
 
-            // Render items de la boleta activa
             const q = getActiveQuote();
             const cont = document.getElementById('cartItems');
             cont.innerHTML = '';
@@ -1094,7 +1107,6 @@
                 });
             }
 
-            // Total general si hay más de 1 boleta
             const grandTotalRow = document.getElementById('grandTotalRow');
             if (quotes.length > 1) {
                 const grandTotal = quotes.reduce((acc, qt) => acc + qt.items.reduce((s, i) => s + i.precio * i.cantidad, 0), 0);
