@@ -14,13 +14,17 @@
     
     <script>
         tailwind.config = {
-             theme: { extend: { colors: { 
-                 spBlue: '#7DA1BF',      
-                 spBlueDark: '#5A80A0',  
-                 spWood: '#E6D3B3',      
-                 spWoodDark: '#CFA771'   
-             } } }
-         }
+            theme: {
+                extend: {
+                    colors: {
+                        spBlue: '#7DA1BF',
+                        spBlueDark: '#5A80A0',
+                        spWood: '#E6D3B3',
+                        spWoodDark: '#CFA771'
+                    }
+                }
+            }
+        }
     </script>
     <style>
         body { font-family: 'Segoe UI', sans-serif; overflow-x: hidden; touch-action: pan-y; background-color: #f4f7f6; }
@@ -39,6 +43,7 @@
     
     <div id="toastContainer" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- HEADER -->
     <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-40 border-b-4 border-spBlue">
         <div class="px-4 py-4 flex justify-between items-center max-w-7xl mx-auto w-full">
             <div class="flex items-center gap-3">
@@ -52,28 +57,34 @@
                     <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Tu vida, tu barrio, tu farmacia</span>
                 </div>
             </div>
-            <div class="flex items-center gap-4 text-sm font-semibold text-gray-500">
+            <div class="flex items-center gap-3 text-sm font-semibold text-gray-500">
                 <div class="hidden md:flex items-center">
                     <i class="fa-solid fa-location-dot text-spBlueDark mr-2"></i> Covadonga 316, Cañete.
                 </div>
+                <!-- Botón Ajustes (Stock físico opcional) -->
+                <button onclick="openSettingsModal()" class="w-10 h-10 rounded-xl bg-gray-100/80 hover:bg-blue-50 text-gray-500 hover:text-spBlueDark transition flex items-center justify-center border border-gray-200/70" title="Ajustes de visualización">
+                    <i class="fa-solid fa-sliders text-lg"></i>
+                </button>
             </div>
         </div>
     </header>
 
+    <!-- HERO Y BUSCADOR -->
     <section class="backdrop-blur-md py-8 relative overflow-hidden shadow-inner border-b border-white/30" style="background-color: rgba(125, 161, 191, 0.45);">
         <div class="max-w-4xl mx-auto px-4 relative z-10 text-center">
             
-            <h2 class="text-spBlueDark text-3xl md:text-4xl font-black mb-2 drop-shadow-sm">Cotizador de Precios</h2>
-            <p class="text-gray-800 text-sm md:text-base font-bold drop-shadow-sm">Busca tus medicamentos y calcula tu total al instante.</p>
+            <h2 class="text-spBlueDark text-3xl md:text-4xl font-black mb-1 drop-shadow-sm">Cotizador de Precios</h2>
+            <p class="text-gray-800 text-sm md:text-base font-bold drop-shadow-sm">Lista de precios pública y cotizador al instante (Art. 45 C).</p>
             
             <div class="mt-3 mb-6 flex justify-center">
                 <div class="inline-flex items-center gap-2 text-xs text-gray-700 font-semibold bg-white/50 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/60 shadow-sm">
                     <i class="fa-solid fa-clock text-spBlueDark"></i>
                     <span>Stock actualizado:</span>
-                    <span id="fechaActualizacion" class="font-black text-spBlueDark"></span>
+                    <span id="fechaActualizacion" class="font-black text-spBlueDark">Cargando...</span>
                 </div>
             </div>
 
+            <!-- BARRA DE BÚSQUEDA -->
             <div class="bg-white/95 backdrop-blur-md p-2 rounded-2xl shadow-xl flex flex-col md:flex-row items-center gap-2 border border-white/50">
                 <div class="w-full md:w-1/3 flex items-center border-b md:border-b-0 md:border-r border-gray-200 px-2">
                     <i class="fa-solid fa-flask text-spBlueDark mr-2"></i>
@@ -82,10 +93,20 @@
                     </select>
                     <i class="fa-solid fa-chevron-down text-gray-400 text-xs ml-2 pointer-events-none"></i>
                 </div>
-                <div class="w-full md:w-2/3 flex items-center px-2 relative">
-                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-xl mr-2"></i>
-                    <input type="text" id="searchInput" class="w-full py-3 pr-36 text-base md:text-lg outline-none text-gray-700 bg-transparent placeholder-gray-400" placeholder="Nombre, síntoma o componente..." autocomplete="off" disabled>
-                    <div class="absolute right-2 top-1/2 transform -translate-y-1/2 flex gap-1">
+                <div class="w-full md:w-2/3 flex items-center gap-1.5 px-2 relative">
+                    <div class="relative flex-grow flex items-center">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-lg mr-2"></i>
+                        <input type="text" id="searchInput" class="w-full py-3 pr-8 text-base md:text-lg outline-none text-gray-700 bg-transparent placeholder-gray-400" placeholder="Nombre, principio, código interno o barras..." autocomplete="off" disabled>
+                        <button id="btnClearInput" onclick="clearSearchInput()" class="hidden absolute right-1 text-gray-400 hover:text-gray-600 p-1" title="Limpiar texto">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <!-- 1. Botón de búsqueda normal -->
+                        <button onclick="executeImmediateSearch()" class="bg-spBlue text-white px-3 h-10 rounded-xl hover:bg-spBlueDark shadow-md transition flex items-center justify-center gap-1.5 font-bold text-sm" title="Buscar ahora">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span class="hidden sm:inline">Buscar</span>
+                        </button>
                         <button id="btnWand" onclick="smartAISearch()" class="bg-spBlueDark text-white w-10 h-10 rounded-xl hover:bg-spBlue shadow-md transition flex items-center justify-center" title="Búsqueda Inteligente (Síntomas)">
                             <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
                         </button>
@@ -100,6 +121,7 @@
                 </div>
             </div>
 
+            <!-- BANNER IA ACTIVA -->
             <div id="aiActiveBanner" class="hidden mt-4 bg-white/95 backdrop-blur-sm border border-spBlue rounded-xl p-3 text-left shadow-lg relative z-20 transition-all duration-300">
                 <div class="flex justify-between items-center gap-2">
                     <div class="flex-grow">
@@ -111,21 +133,34 @@
                 </div>
             </div>
 
+            <!-- FILTROS RÁPIDOS -->
             <div class="mt-5 flex justify-center w-full relative z-20">
-                <div class="bg-black/10 p-1 rounded-xl flex inline-flex text-xs md:text-sm font-bold backdrop-blur-md border border-white/30 shadow-inner">
-                    <button id="btnFilterAll" onclick="setCompoundFilter('all')" class="px-3 md:px-5 py-2 rounded-lg bg-white/90 text-spBlueDark shadow-sm transition-all duration-300 border border-white">Todos</button>
-                    <button id="btnFilterMono" onclick="setCompoundFilter('mono')" class="px-3 md:px-5 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300">Solo Monodrogas</button>
-                    <button id="btnFilterComp" onclick="setCompoundFilter('comp')" class="px-3 md:px-5 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300">Asociados (+)</button>
+                <div class="bg-black/10 p-1 rounded-xl flex flex-wrap justify-center gap-1 text-xs md:text-sm font-bold backdrop-blur-md border border-white/30 shadow-inner">
+                    <button id="btnFilterAll" onclick="setCompoundFilter('all')" class="px-3 md:px-4 py-2 rounded-lg bg-white/90 text-spBlueDark shadow-sm transition-all duration-300 border border-white">Todos</button>
+                    <button id="btnFilterBE" onclick="setCompoundFilter('be')" class="px-3 md:px-4 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300">
+                        <i class="fa-solid fa-certificate text-amber-500 mr-1"></i>Bioequivalentes
+                    </button>
+                    <button id="btnFilterMono" onclick="setCompoundFilter('mono')" class="px-3 md:px-4 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300">Solo Monodrogas</button>
+                    <button id="btnFilterComp" onclick="setCompoundFilter('comp')" class="px-3 md:px-4 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300">Asociados (+)</button>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Main Content -->
+    <!-- MAIN CONTENT -->
     <main class="flex-grow w-full max-w-7xl mx-auto px-4 py-6">
         <div id="statusContainer" class="flex flex-col items-center justify-center text-gray-500 my-16 gap-3 bg-white/60 backdrop-blur-md p-10 rounded-3xl max-w-sm mx-auto shadow-sm border border-white/50">
             <div class="loader"></div>
             <span class="font-semibold text-base text-spBlueDark text-center">Conectando con bases de datos...<br><span class="text-xs text-gray-500 font-normal">Leyendo inventario local</span></span>
+        </div>
+
+        <!-- ADVERTENCIA DE STOCK FÍSICO (Solo visible si el usuario lo activa en Ajustes) -->
+        <div id="stockWarningBanner" class="hidden mb-4 bg-amber-50/95 backdrop-blur-sm border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500 text-base"></i>
+                <span><strong>Stock físico activado:</strong> Las unidades mostradas son referenciales y pueden no ser exactas debido a ventas recientes o desfases de inventario.</span>
+            </div>
+            <button onclick="openSettingsModal()" class="text-amber-700 underline font-bold shrink-0">Ajustes</button>
         </div>
         
         <!-- HEADER DE RESULTADOS CON FILTROS SEPARADOS -->
@@ -133,7 +168,6 @@
             <div class="text-sm text-gray-600 font-bold bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm border border-white/50 whitespace-nowrap" id="resultsCount"></div>
             
             <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
-                
                 <!-- Selector de Vistas -->
                 <div class="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl flex items-center p-1 shadow-sm shrink-0">
                     <button onclick="setView('grid')" id="btnViewGrid" class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-spBlueDark hover:bg-blue-50 transition" title="Vista Cuadrícula">
@@ -147,7 +181,7 @@
                     </button>
                 </div>
 
-                <!-- NUEVO: Filtro de Stock (Disponibilidad) -->
+                <!-- Filtro de Stock -->
                 <div class="flex items-center gap-2 shrink-0">
                     <label for="stockFilter" class="text-[10px] font-black text-gray-500 uppercase tracking-wider hidden sm:block">Stock:</label>
                     <select id="stockFilter" class="bg-white/90 backdrop-blur-sm border border-gray-200 text-spBlueDark text-sm rounded-xl focus:ring-spBlue focus:border-spBlue block px-3 py-2.5 shadow-sm font-bold outline-none cursor-pointer">
@@ -157,14 +191,15 @@
                     </select>
                 </div>
 
-                <!-- Filtro de Ordenar -->
+                <!-- Filtro de Ordenar (con Art. 45 C y Precio por unidad) -->
                 <div class="flex items-center gap-2 shrink-0">
                     <label for="sortFilter" class="text-[10px] font-black text-gray-500 uppercase tracking-wider hidden sm:block">Ordenar:</label>
                     <select id="sortFilter" class="bg-white/90 backdrop-blur-sm border border-gray-200 text-spBlueDark text-sm rounded-xl focus:ring-spBlue focus:border-spBlue block px-3 py-2.5 shadow-sm font-bold outline-none cursor-pointer">
                         <option value="name_asc">Nombre (A - Z)</option>
+                        <option value="art45c">Normativa Art. 45 C (Principio + Dosis)</option>
                         <option value="price_asc">Menor Precio</option>
                         <option value="price_desc">Mayor Precio</option>
-                        <!-- La opción "Disponibles" fue removida de aquí para no ser redundante -->
+                        <option value="unit_price_asc">Menor Precio por Unidad</option>
                     </select>
                 </div>
             </div>
@@ -172,9 +207,41 @@
 
         <div id="productsGrid" class="grid gap-4"></div>
         <div id="pagination" class="flex justify-center items-center gap-2 mt-10 mb-8 flex-wrap"></div>
+
+        <!-- Nota legal Art. 45 C -->
+        <p class="text-center text-[11px] text-gray-500 mt-8 max-w-3xl mx-auto">
+            Lista de precios pública conforme al Art. 45 C del D.S. N° 466. El precio por unidad de medida corresponde al valor por dosis/unidad posológica, o por cada 100 ml en formas farmacéuticas líquidas.
+        </p>
     </main>
 
-    <!-- Modales Flotantes -->
+    <!-- MODAL AJUSTES -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/70 z-[90] hidden flex-col justify-center items-center backdrop-blur-sm p-4">
+        <div class="bg-white p-6 rounded-2xl w-full max-w-md relative shadow-2xl">
+            <button onclick="closeSettingsModal()" class="absolute top-3 right-4 text-gray-400 hover:text-red-500 text-3xl font-bold z-10 leading-none">&times;</button>
+            <h3 class="text-xl font-black text-spBlueDark mb-1"><i class="fa-solid fa-sliders mr-2 text-spBlue"></i>Ajustes</h3>
+            <p class="text-xs text-gray-500 font-semibold mb-5">Opciones de visualización del catálogo.</p>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                <label class="flex items-start justify-between gap-3 cursor-pointer">
+                    <div>
+                        <span class="block text-sm font-bold text-gray-800">Mostrar stock físico (unidades)</span>
+                        <span class="block text-xs text-gray-500 mt-0.5">Muestra el número de unidades registradas en lugar de solo "Disponible".</span>
+                    </div>
+                    <input type="checkbox" id="toggleExactStock" onchange="toggleExactStockSetting()" class="mt-1 w-5 h-5 accent-spBlueDark cursor-pointer">
+                </label>
+                <div class="mt-3 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800 flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-500"></i>
+                    <span><strong>Advertencia:</strong> El stock numérico puede no ser preciso debido a ventas en mostrador en tiempo real o diferencias de inventario.</span>
+                </div>
+            </div>
+
+            <button onclick="closeSettingsModal()" class="mt-5 w-full bg-spBlueDark hover:bg-spBlue text-white font-bold py-2.5 rounded-xl transition shadow-sm">
+                Guardar y Cerrar
+            </button>
+        </div>
+    </div>
+
+    <!-- BARRA FLOTANTE CARRITO -->
     <div id="floatingCart" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] z-50 transform translate-y-full transition-transform duration-300">
         <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
             <div class="flex flex-col">
@@ -187,6 +254,7 @@
         </div>
     </div>
 
+    <!-- MODAL CARRITO -->
     <div id="cartModal" class="fixed inset-0 bg-black/60 z-[60] hidden opacity-0 flex justify-end backdrop-blur-sm">
         <div class="modal-content w-full md:w-[400px] bg-gray-50 h-full flex flex-col transform translate-x-full">
             <div class="bg-white px-5 py-4 flex justify-between items-center border-b border-gray-100 shadow-sm">
@@ -206,6 +274,7 @@
         </div>
     </div>
 
+    <!-- MODAL ESCÁNER -->
     <div id="scannerModal" class="fixed inset-0 bg-black/80 z-[70] hidden flex-col justify-center items-center backdrop-blur-sm">
         <div class="bg-white p-5 rounded-2xl w-11/12 max-w-md relative shadow-2xl">
             <button onclick="stopScanner()" class="absolute top-3 right-4 text-gray-400 hover:text-red-500 text-3xl font-bold z-10 leading-none">&times;</button>
@@ -215,6 +284,7 @@
         </div>
     </div>
 
+    <!-- MODAL SUGERENCIAS IA -->
     <div id="aiModal" class="fixed inset-0 bg-black/80 z-[80] hidden flex-col justify-center items-center backdrop-blur-sm">
         <div class="bg-white p-6 rounded-2xl w-11/12 max-w-md relative shadow-2xl">
             <button onclick="closeAIModal()" class="absolute top-3 right-4 text-gray-400 hover:text-red-500 text-3xl font-bold z-10 leading-none">&times;</button>
@@ -226,10 +296,9 @@
 
     <script>
         // ==========================================
-        // 🔑 CONFIGURACIÓN Y VARIABLES GLOBALES
+        // CONFIGURACIÓN Y VARIABLES GLOBALES
         // ==========================================
         const URL_PROXY_IA = "https://proxy-sanpablo.nitorresv01.workers.dev/";
-
         const URL_CSV_MAESTRO = "Libro1.csv?nocache=" + new Date().getTime();
         
         let allProducts = [];
@@ -244,14 +313,82 @@
         let compoundFilter = 'all'; 
         let activeAISearchTerms = [];
         let currentView = 'list'; 
+        let showExactStock = localStorage.getItem('sp_show_exact_stock') === 'true';
+        let searchDebounce = null;
+
+        // Normalización rápida sin tildes
+        function normalizar(str) {
+            return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
 
         window.onload = () => {
-            document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; applyFilters(); });
+            const searchEl = document.getElementById('searchInput');
+
+            // Búsqueda fluida con debounce de 150ms
+            searchEl.addEventListener('input', () => {
+                document.getElementById('btnClearInput').classList.toggle('hidden', !searchEl.value.trim());
+                clearTimeout(searchDebounce);
+                searchDebounce = setTimeout(() => {
+                    currentPage = 1;
+                    applyFilters();
+                }, 150);
+            });
+
+            searchEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    executeImmediateSearch();
+                }
+            });
+
             document.getElementById('labFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
-            document.getElementById('stockFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); }); // EVENTO DE FILTRO DE STOCK
+            document.getElementById('stockFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
             document.getElementById('sortFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
+
+            syncStockBanner();
             cargarBasesDeDatos();
         };
+
+        function executeImmediateSearch() {
+            clearTimeout(searchDebounce);
+            currentPage = 1;
+            applyFilters();
+            document.getElementById('searchInput').blur();
+        }
+
+        function clearSearchInput() {
+            const el = document.getElementById('searchInput');
+            el.value = "";
+            document.getElementById('btnClearInput').classList.add('hidden');
+            currentPage = 1;
+            applyFilters();
+            el.focus();
+        }
+
+        // ==========================================
+        // AJUSTES (STOCK FÍSICO OPCIONAL)
+        // ==========================================
+        function openSettingsModal() {
+            document.getElementById('toggleExactStock').checked = showExactStock;
+            document.getElementById('settingsModal').classList.remove('hidden');
+            document.getElementById('settingsModal').classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+            document.getElementById('settingsModal').classList.remove('flex');
+        }
+
+        function toggleExactStockSetting() {
+            showExactStock = document.getElementById('toggleExactStock').checked;
+            localStorage.setItem('sp_show_exact_stock', showExactStock);
+            syncStockBanner();
+            renderPage();
+        }
+
+        function syncStockBanner() {
+            document.getElementById('stockWarningBanner').classList.toggle('hidden', !showExactStock);
+        }
 
         // ==========================================
         // MANEJO DE VISTAS 
@@ -280,10 +417,65 @@
             setTimeout(() => { toast.classList.remove('opacity-100', 'translate-y-0'); toast.classList.add('opacity-0', 'translate-y-4'); setTimeout(() => toast.remove(), 300); }, 3000);
         }
 
+        // ==========================================
+        // ANÁLISIS AUTOMÁTICO ARTÍCULO 45 C
+        // ==========================================
+        function analizarArt45C(nombre, lab, precio, principioCSV) {
+            const upper = (nombre || "").toUpperCase();
+            const labUpper = (lab || "").toUpperCase();
+
+            // Bioequivalente (h)
+            const esBioequivalente = /\(B\.?E\.?\)|\bB\.E\.?\b|BIOEQUIVALENTE/.test(upper) || labUpper.includes("BIOEQUIVALENTE");
+
+            // Principio activo (a): usa columna CSV o rescata texto entre paréntesis
+            let principio = (principioCSV || "").trim();
+            if (!principio) {
+                const parenMatch = upper.match(/\(([A-ZÁÉÍÓÚÑ\s\/\+\-]{4,40})\)/);
+                if (parenMatch && !/^B\.?E\.?$|^\d/.test(parenMatch[1].trim())) {
+                    principio = parenMatch[1].trim();
+                }
+            }
+
+            // Dosis por forma farmacéutica (b)
+            const dosisMatch = upper.match(/\b\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:MG|MCG|UG|G|GR|UI|%|ML\/ML)\b/);
+            const dosis = dosisMatch ? dosisMatch[0].replace(/\s+/g, "") : "";
+
+            // Presentación (e) y Precio por unidad de medida (g)
+            let presentacion = "";
+            let precioUnidadTexto = "";
+            let precioUnidadValor = Infinity;
+
+            const liqMatch = upper.match(/\b(\d+(?:[.,]\d+)?)\s*(ML|CC)\b/);
+            const unitMatch = upper.match(/\b(?:X\s*)?(\d+)\s*(COM|COMP|COMPRIMIDOS|CAP|CAPS|CAPSULAS|DS|DOSIS|DOS|SOB|SOBRES|AMP|AMPOLLAS|SUP|OVU|OVULOS|TAB|TABLETAS|UNID|UNIDADES|PARCHES|JERINGAS)\b/);
+
+            if (unitMatch && parseInt(unitMatch[1], 10) > 0) {
+                const cant = parseInt(unitMatch[1], 10);
+                const unidadRaw = unitMatch[2];
+                presentacion = `${cant} ${unidadRaw}`;
+                if (precio > 0) {
+                    precioUnidadValor = precio / cant;
+                    const etiqueta = /DS|DOS/.test(unidadRaw) ? "dosis" : "u.";
+                    precioUnidadTexto = `${clpFmt.format(Math.round(precioUnidadValor))} / ${etiqueta}`;
+                }
+            } else if (liqMatch) {
+                const ml = parseFloat(liqMatch[1].replace(",", "."));
+                if (ml > 0) {
+                    presentacion = `${ml} ML`;
+                    if (precio > 0) {
+                        precioUnidadValor = (precio / ml) * 100;
+                        precioUnidadTexto = `${clpFmt.format(Math.round(precioUnidadValor))} / 100 ml`;
+                    }
+                }
+            }
+
+            return { esBioequivalente, principio, dosis, presentacion, precioUnidadTexto, precioUnidadValor };
+        }
+
         async function cargarBasesDeDatos() {
+            // Auto-detecta delimitador (funciona tanto con ";" como con ",")
             const fetchCSV = (url) => new Promise((resolve) => {
                 try {
-                    Papa.parse(url, { download: true, header: false, delimiter: ";", complete: (results) => resolve(results.data), error: () => resolve([]) });
+                    Papa.parse(url, { download: true, header: false, skipEmptyLines: true, complete: (results) => resolve(results.data), error: () => resolve([]) });
                 } catch(e) { resolve([]); }
             });
 
@@ -291,9 +483,11 @@
                 const resMeta = await fetch("metadata.json?nocache=" + new Date().getTime());
                 if (resMeta.ok) {
                     const metaData = await resMeta.json();
-                    document.getElementById('fechaActualizacion').innerText = metaData.fecha || "No disponible";
+                    document.getElementById('fechaActualizacion').innerText = metaData.fecha || "Al día";
+                } else {
+                    document.getElementById('fechaActualizacion').innerText = "Al día";
                 }
-            } catch (e) { document.getElementById('fechaActualizacion').innerText = "No disponible"; }
+            } catch (e) { document.getElementById('fechaActualizacion').innerText = "Al día"; }
 
             try {
                 const resImg = await fetch("imagenes_map.json?nocache=" + new Date().getTime());
@@ -310,9 +504,10 @@
 
         function setCompoundFilter(type) {
             compoundFilter = type;
-            const activeClass = "px-3 md:px-5 py-2 rounded-lg bg-white/90 text-spBlueDark shadow-sm transition-all duration-300 border border-white";
-            const inactiveClass = "px-3 md:px-5 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300";
+            const activeClass = "px-3 md:px-4 py-2 rounded-lg bg-white/90 text-spBlueDark shadow-sm transition-all duration-300 border border-white";
+            const inactiveClass = "px-3 md:px-4 py-2 rounded-lg text-gray-700 hover:text-spBlueDark hover:bg-white/40 transition-all duration-300";
             document.getElementById('btnFilterAll').className = type === 'all' ? activeClass : inactiveClass;
+            document.getElementById('btnFilterBE').className = type === 'be' ? activeClass : inactiveClass;
             document.getElementById('btnFilterMono').className = type === 'mono' ? activeClass : inactiveClass;
             document.getElementById('btnFilterComp').className = type === 'comp' ? activeClass : inactiveClass;
             currentPage = 1; applyFilters();
@@ -320,8 +515,8 @@
 
         function procesarDatos(rawDataMaestro) {
             let headerRowIndex = -1; 
-            for (let i = 0; i < Math.min(5, rawDataMaestro.length); i++) {
-                let rowStr = rawDataMaestro[i].map(c => String(c).toUpperCase());
+            for (let i = 0; i < Math.min(10, rawDataMaestro.length); i++) {
+                let rowStr = rawDataMaestro[i].map(c => String(c).replace(/^\uFEFF/, '').trim().toUpperCase());
                 if (rowStr.includes("LAB") && rowStr.includes("PRECIO")) { headerRowIndex = i; break; }
             }
             if (headerRowIndex === -1 || rawDataMaestro.length === 0) {
@@ -329,8 +524,10 @@
                 return;
             }
 
-            let headers = rawDataMaestro[headerRowIndex].map(c => String(c).toUpperCase());
+            let headers = rawDataMaestro[headerRowIndex].map(c => String(c).replace(/^\uFEFF/, '').trim().toUpperCase());
             let idxLab = headers.indexOf("LAB");
+            let idxCodigo = headers.indexOf("CODIGO");
+            if (idxCodigo === -1) idxCodigo = headers.indexOf("COD_INTERNO");
             let idxCodbarra = headers.indexOf("CODBARRA");
             let idxDetalle = headers.indexOf("DETALLE");
             let idxPrecio = headers.indexOf("PRECIO");
@@ -341,21 +538,45 @@
             let tempProducts = [];
             for (let i = headerRowIndex + 1; i < rawDataMaestro.length; i++) {
                 const row = rawDataMaestro[i];
-                if (!row || row.length < headers.length) continue;
+                if (!row || row.length < 3) continue;
+
                 let precioStr = typeof row[idxPrecio] === 'string' ? row[idxPrecio].replace(/[^0-9]/g, '') : row[idxPrecio];
-                let precio = parseInt(precioStr);
-                let stock = parseInt(row[idxStock]) || 0;
-                let labName = idxLab > -1 ? String(row[idxLab]).trim() : "";
-                let codigoBarras = idxCodbarra > -1 ? String(row[idxCodbarra]).trim() : "";
-                let nombre = idxDetalle > -1 ? String(row[idxDetalle]).trim() : "";
-                let principioNormalizado = (idxPrincipio > -1 && row[idxPrincipio]) ? String(row[idxPrincipio]).trim() : "";
+                let precio = parseInt(precioStr, 10);
+                let stock = parseInt(row[idxStock], 10) || 0;
+                let labName = idxLab > -1 ? String(row[idxLab] || "").trim() : "";
+                let codigoInterno = idxCodigo > -1 ? String(row[idxCodigo] || "").trim().replace(/\.0$/, "") : "";
+                let codigoBarras = idxCodbarra > -1 ? String(row[idxCodbarra] || "").trim().replace(/\.0$/, "") : "";
+                let nombre = idxDetalle > -1 ? String(row[idxDetalle] || "").trim() : "";
+                let principioCSV = (idxPrincipio > -1 && row[idxPrincipio]) ? String(row[idxPrincipio]).trim() : "";
                 let cvSku = (idxCvSku > -1 && row[idxCvSku]) ? String(row[idxCvSku]).trim() : "";
 
                 if (nombre && !isNaN(precio) && precio > 0) {
-                    tempProducts.push({ id: btoa(unescape(encodeURIComponent(nombre))).substring(0, 15) + i, lab: labName, nombre: nombre, precio: precio, principio: principioNormalizado, barcode: codigoBarras, cvSku: cvSku, disponible: stock > 0 });
+                    const meta = analizarArt45C(nombre, labName, precio, principioCSV);
+                    const nombreNorm = normalizar(nombre);
+                    const principioNorm = normalizar(meta.principio);
+                    const labNorm = normalizar(labName);
+                    const codigoNorm = normalizar(codigoInterno);
+                    const barcodeNorm = normalizar(codigoBarras);
+
+                    tempProducts.push({
+                        id: "p_" + i,
+                        lab: labName,
+                        nombre: nombre,
+                        precio: precio,
+                        stock: stock,
+                        disponible: stock > 0,
+                        codigo: codigoInterno,
+                        barcode: codigoBarras,
+                        cvSku: cvSku,
+                        ...meta,
+                        nombreNorm,
+                        principioNorm,
+                        searchable: `${nombreNorm} ${labNorm} ${principioNorm} ${codigoNorm} ${barcodeNorm}`
+                    });
                 }
             }
             allProducts = tempProducts;
+
             const labFilter = document.getElementById('labFilter');
             labFilter.innerHTML = '<option value="">Todos los laboratorios</option>';
             [...new Set(allProducts.map(p => p.lab).filter(l => l !== ''))].sort().forEach(lab => {
@@ -370,39 +591,42 @@
         }
 
         function applyFilters() {
-            const rawSearchInput = document.getElementById('searchInput').value.toLowerCase().trim();
-            const terms = rawSearchInput === "" ? [] : rawSearchInput.replace(/\+/g, ' ').split(/\s+/);
+            const rawSearchInput = normalizar(document.getElementById('searchInput').value.trim());
+            const terms = rawSearchInput === "" ? [] : rawSearchInput.replace(/\+/g, ' ').split(/\s+/).filter(Boolean);
             const selectedLab = document.getElementById('labFilter').value;
             const stockFilterVal = document.getElementById('stockFilter').value;
 
             filteredProducts = allProducts.filter(p => {
-                const searchable = `${p.nombre} ${p.lab} ${p.principio} ${p.barcode}`.toLowerCase();
-                let textMatch = terms.length === 0 ? true : terms.every(t => searchable.includes(t));
+                if (stockFilterVal === 'in_stock' && !p.disponible) return false;
+                if (stockFilterVal === 'out_of_stock' && p.disponible) return false;
+                if (selectedLab !== "" && p.lab !== selectedLab) return false;
+
+                if (compoundFilter === 'be' && !p.esBioequivalente) return false;
+                if (compoundFilter === 'mono' && (p.principio.includes('+') || p.principio.includes('/'))) return false;
+                if (compoundFilter === 'comp' && !(p.principio.includes('+') || p.principio.includes('/'))) return false;
+
+                let textMatch = terms.length === 0 ? true : terms.every(t => p.searchable.includes(t));
                 if (activeAISearchTerms.length > 0) {
-                    let matchIA = activeAISearchTerms.some(cleanTerm => p.nombre.toLowerCase().includes(cleanTerm.toLowerCase()) || p.principio.toLowerCase().includes(cleanTerm.toLowerCase()));
+                    let matchIA = activeAISearchTerms.some(t => p.nombreNorm.includes(t) || p.principioNorm.includes(t));
                     textMatch = terms.length > 0 ? (matchIA && textMatch) : matchIA;
                 }
-                
-                let compoundMatch = true;
-                if (compoundFilter !== 'all') {
-                    const isCompound = String(p.principio || "").includes('+');
-                    if (compoundFilter === 'mono') compoundMatch = !isCompound;
-                    if (compoundFilter === 'comp') compoundMatch = isCompound;
-                }
 
-                // LÓGICA DEL NUEVO FILTRO DE STOCK
-                let stockMatch = true;
-                if (stockFilterVal === 'in_stock') stockMatch = p.disponible === true;
-                if (stockFilterVal === 'out_of_stock') stockMatch = p.disponible === false;
-
-                return textMatch && (selectedLab === "" || p.lab === selectedLab) && compoundMatch && stockMatch;
+                return textMatch;
             });
 
             const sortVal = document.getElementById('sortFilter').value;
             filteredProducts.sort((a, b) => {
+                if (sortVal === 'art45c') {
+                    const pa = a.principioNorm || "zzzz";
+                    const pb = b.principioNorm || "zzzz";
+                    if (pa !== pb) return pa.localeCompare(pb);
+                    if (a.dosis !== b.dosis) return a.dosis.localeCompare(b.dosis);
+                    return a.nombreNorm.localeCompare(b.nombreNorm);
+                }
                 if (sortVal === 'price_asc') return a.precio - b.precio;
                 if (sortVal === 'price_desc') return b.precio - a.precio;
-                return a.nombre.localeCompare(b.nombre);
+                if (sortVal === 'unit_price_asc') return a.precioUnidadValor - b.precioUnidadValor;
+                return a.nombreNorm.localeCompare(b.nombreNorm);
             });
             renderPage();
         }
@@ -412,7 +636,7 @@
             const totalItems = filteredProducts.length;
             const totalPages = Math.ceil(totalItems / itemsPerPage);
             
-            document.getElementById('resultsCount').innerHTML = `Mostrando ${totalItems} productos`;
+            document.getElementById('resultsCount').innerHTML = `Mostrando ${totalItems.toLocaleString('es-CL')} productos`;
             grid.innerHTML = '';
 
             if (totalItems === 0) {
@@ -433,9 +657,14 @@
                 const qtyInCart = cart.find(c => c.id === item.id)?.cantidad || 0;
                 const card = document.createElement('div');
                 
+                let stockText = showExactStock ? `Stock: ${item.stock}` : 'Disponible';
                 let stockBadge = item.disponible 
-                    ? `<span class="bg-green-100 text-green-700 px-2.5 py-1 rounded-md text-[10px] md:text-xs font-extrabold uppercase border border-green-200"><i class="fa-solid fa-check"></i> Disponible</span>` 
-                    : `<span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-md text-[10px] md:text-xs font-extrabold uppercase border border-red-300"><i class="fa-solid fa-xmark"></i> Agotado</span>`;
+                    ? `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded-md text-[10px] md:text-xs font-extrabold uppercase border border-green-200"><i class="fa-solid fa-check"></i> ${stockText}</span>` 
+                    : `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-md text-[10px] md:text-xs font-extrabold uppercase border border-red-300"><i class="fa-solid fa-xmark"></i> Agotado</span>`;
+
+                let beBadge = item.esBioequivalente
+                    ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border border-amber-300"><i class="fa-solid fa-certificate text-amber-500 mr-0.5"></i> B.E.</span>`
+                    : '';
                 
                 let btnClasses = currentView === 'list' ? 'w-full py-2 sm:py-2' : 'w-full mt-3 py-2';
                 let btnHtml = item.disponible 
@@ -446,12 +675,13 @@
                     btnHtml = `<div class="${btnClasses} flex items-center justify-between bg-spBlueDark text-white rounded-xl overflow-hidden shadow-sm h-10"><button onclick="updateQty('${item.id}', -1)" class="px-3 hover:bg-spBlue font-bold transition h-full">-</button><span class="font-bold text-sm">${qtyInCart}</span><button onclick="updateQty('${item.id}', 1)" class="px-3 hover:bg-spBlue font-bold transition h-full">+</button></div>`;
                 }
 
-                let principioDisplay = item.principio ? `<div class="text-[9px] md:text-[10px] font-bold text-spBlueDark bg-blue-50 px-2 py-1.5 rounded-lg border border-blue-100 flex-grow uppercase leading-tight flex items-start gap-1.5 overflow-hidden"><i class="fa-solid fa-flask mt-0.5 opacity-60"></i> <span class="${currentView==='list'?'truncate':'texto-ajustable'}">${item.principio}</span></div>` : `<div class="flex-grow"></div>`;
+                let principioDisplay = item.principio ? `<div class="text-[9px] md:text-[10px] font-bold text-spBlueDark bg-blue-50 px-2 py-1 rounded-lg border border-blue-100 uppercase leading-tight inline-flex items-center gap-1 max-w-full overflow-hidden"><i class="fa-solid fa-flask opacity-60"></i> <span class="${currentView==='list'?'truncate':'texto-ajustable'}">${item.principio}</span></div>` : '';
                 let primaryBarcode = item.barcode ? item.barcode.split(" ")[0] : "";
+                let codigoInternoHtml = item.codigo ? `<span class="text-[10px] font-bold text-gray-500"><i class="fa-solid fa-hashtag opacity-60"></i> Cód: ${item.codigo}</span>` : '';
+                let precioUnidadHtml = item.precioUnidadTexto ? `<div class="text-[11px] font-bold text-gray-500 mt-0.5">${item.precioUnidadTexto}</div>` : '';
                 
                 let urlManual = imagenesBD[primaryBarcode]; 
                 let iconColor = item.disponible ? "text-spBlue/20" : "text-gray-200";
-                
                 let imgHeight = currentView === 'compact' ? 'h-24' : 'h-32';
                 let imagenHtml = "";
 
@@ -473,23 +703,28 @@
                 if (currentView === 'grid' || currentView === 'compact') {
                     let cardBg = item.disponible ? "bg-white hover:shadow-md border-gray-100 shadow-sm" : "bg-red-50/20 border-red-100 opacity-95";
                     card.className = `${cardBaseClass} ${cardBg} rounded-2xl p-3 md:p-4 flex flex-col h-full`;
-                    
                     let titleSize = currentView === 'compact' ? 'text-xs md:text-sm' : 'text-sm md:text-base';
                     let priceSize = currentView === 'compact' ? 'text-xl' : 'text-2xl';
 
                     card.innerHTML = `
                         ${statusIndicator}
-                        <div class="flex justify-between items-start mb-2 pl-1">
+                        <div class="flex justify-between items-start gap-1 mb-2 pl-1 flex-wrap">
                             <div class="text-[9px] font-black text-gray-400 uppercase tracking-wider truncate mr-1">${item.lab}</div>
-                            ${stockBadge}
+                            <div class="flex items-center gap-1 flex-wrap">${stockBadge}${beBadge}</div>
                         </div>
                         ${imagenHtml} 
                         <h3 class="${titleSize} font-bold ${textColorTitle} mb-2 leading-snug texto-ajustable pl-1">${item.nombre}</h3>
-                        <div class="pl-1 flex-grow flex flex-col">
+                        <div class="pl-1 flex-grow flex flex-col gap-1.5 mb-2">
                             ${principioDisplay}
-                            ${primaryBarcode ? `<div class="text-[9px] font-mono text-gray-400 mt-2 mb-2"><i class="fa-solid fa-barcode"></i> ${primaryBarcode}</div>` : '<div class="mt-auto"></div>'}
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-400 mt-auto">
+                                ${codigoInternoHtml}
+                                ${primaryBarcode ? `<span class="font-mono"><i class="fa-solid fa-barcode"></i> ${primaryBarcode}</span>` : ''}
+                            </div>
                         </div>
-                        <div class="${priceSize} font-black ${textColorPrice} leading-none pl-1">${clpFmt.format(item.precio)}</div>
+                        <div class="pl-1">
+                            <div class="${priceSize} font-black ${textColorPrice} leading-none">${clpFmt.format(item.precio)}</div>
+                            ${precioUnidadHtml}
+                        </div>
                         <div class="w-full mt-2 pl-1">
                             ${btnHtml}
                         </div>
@@ -502,18 +737,23 @@
                         ${statusIndicator}
                         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-center w-full pl-2">
                             <div class="sm:col-span-7 flex flex-col min-w-0">
-                                <div class="flex items-center gap-2 mb-1.5">
+                                <div class="flex items-center flex-wrap gap-2 mb-1">
                                     <span class="text-[10px] font-black text-gray-500 uppercase tracking-wider truncate">${item.lab}</span>
                                     ${stockBadge}
+                                    ${beBadge}
                                 </div>
                                 <h3 class="text-base md:text-lg font-bold ${textColorTitle} truncate" title="${item.nombre}">${item.nombre}</h3>
-                                <div class="flex items-center gap-3 mt-1.5">
-                                    ${primaryBarcode ? `<div class="text-[11px] font-mono text-gray-400 flex-shrink-0"><i class="fa-solid fa-barcode mr-1"></i>${primaryBarcode}</div>` : ''}
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
+                                    ${codigoInternoHtml}
+                                    ${primaryBarcode ? `<span class="text-[11px] font-mono text-gray-400"><i class="fa-solid fa-barcode mr-1"></i>${primaryBarcode}</span>` : ''}
+                                    ${item.dosis ? `<span class="text-[10px] font-semibold text-gray-500">Dosis: ${item.dosis}</span>` : ''}
+                                    ${item.presentacion ? `<span class="text-[10px] font-semibold text-gray-500">Pres.: ${item.presentacion}</span>` : ''}
                                     ${principioDisplay}
                                 </div>
                             </div>
-                            <div class="sm:col-span-3 flex items-center sm:justify-start mt-2 sm:mt-0">
-                                <div class="text-2xl font-black ${textColorPrice}">${clpFmt.format(item.precio)}</div>
+                            <div class="sm:col-span-3 flex flex-col sm:items-start mt-2 sm:mt-0">
+                                <div class="text-2xl font-black ${textColorPrice} leading-none">${clpFmt.format(item.precio)}</div>
+                                ${precioUnidadHtml}
                             </div>
                             <div class="sm:col-span-2 flex items-center justify-end w-full mt-2 sm:mt-0">
                                 ${btnHtml}
@@ -526,6 +766,9 @@
             renderPagination(totalPages);
         }
 
+        // ==========================================
+        // CARRITO Y PAGINACIÓN
+        // ==========================================
         function addToCart(id, nombre, precio) { cart.push({ id, nombre, precio, cantidad: 1 }); updateCartUI(); renderPage(); showToast("Producto agregado"); }
         function updateQty(id, change) { let i = cart.findIndex(c => c.id === id); if(i > -1) { cart[i].cantidad += change; if(cart[i].cantidad <= 0) { cart.splice(i, 1); showToast("Producto eliminado", "error"); } } updateCartUI(); renderPage(); renderCartModal(); }
         function clearCart() { cart = []; updateCartUI(); renderPage(); toggleCart(); showToast("Cotización vaciada", "error"); }
@@ -561,6 +804,9 @@
             cont.appendChild(createBtn('<i class="fa-solid fa-chevron-right"></i>', currentPage === totalPages, () => { currentPage++; renderPage(); window.scrollTo(0, 0); }));
         }
 
+        // ==========================================
+        // ESCÁNER DE CÓDIGO DE BARRAS
+        // ==========================================
         function startScanner() {
             document.getElementById('scannerModal').classList.remove('hidden'); document.getElementById('scannerModal').classList.add('flex');
             html5QrcodeScanner = new Html5Qrcode("reader");
@@ -568,51 +814,51 @@
         }
         function stopScanner() { document.getElementById('scannerModal').classList.add('hidden'); document.getElementById('scannerModal').classList.remove('flex'); if (html5QrcodeScanner) html5QrcodeScanner.stop().catch(()=>{}); }
 
+        // ==========================================
+        // INTELIGENCIA ARTIFICIAL (TEXTO Y FOTO)
+        // ==========================================
         async function smartAISearch() {
             const input = document.getElementById('searchInput');
             const btnWand = document.getElementById('btnWand');
 
-            if (activeAISearchTerms.length > 0) {
-                clearAISearch();
-                return;
-            }
-            if (!input.value.trim()) {
-                showToast("Escribe qué estás buscando primero", "error");
-                return;
-            }
+            if (activeAISearchTerms.length > 0) { clearAISearch(); return; }
+            if (!input.value.trim()) { showToast("Escribe qué estás buscando primero", "error"); return; }
 
             const originalText = input.value;
             input.disabled = true;
             input.value = "IA pensando...";
 
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
             try {
                 const res = await fetch(URL_PROXY_IA, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                         contents: [{
                             parts: [{
-                                text: `Eres farmacéutico en Chile. El cliente tiene este requerimiento: "${originalText}". Genera una lista de 10 términos de búsqueda. REGLAS: 1. Incluye PRINCIPIOS ACTIVOS GENÉRICOS (ej: PARACETAMOL). 2. Incluye MARCAS COMERCIALES más vendidas en Chile. 3. NO inventes. 4. Si busca un antialérgico específico, no mezcles familias. Devuelve ÚNICAMENTE un array JSON puro de strings en mayúsculas.`
+                                text: `Eres químico farmacéutico en Chile. El cliente busca: "${originalText}". Devuelve un array JSON de hasta 30 palabras clave CORTAS (UNA SOLA PALABRA cada una, sin tildes, sin dosis, sin presentaciones) que incluyan: 1) El principio activo base. 2) Marcas comerciales vendidas en Chile (incluyendo Saval, Lab Chile, Recalcine, Abbott, Etex, Seven Pharma, GSK y Cenabast), tanto monodrogas como asociaciones. Devuelve ÚNICAMENTE un array JSON puro de strings en mayúsculas.`
                             }]
-                        }]
+                        }],
+                        generationConfig: { responseMimeType: "application/json" }
                     })
                 });
+                clearTimeout(timeoutId);
                 const data = await res.json();
                 input.disabled = false;
 
                 if (data.error) {
-                    showToast("Error de IA: " + (data.error.message || "Consulta rechazada"), "error");
+                    console.error("Error de IA:", data.error);
+                    showToast("Error de IA (ver consola F12)", "error");
                     input.value = originalText;
                     return;
                 }
 
                 if (data.candidates?.length > 0) {
-                    activeAISearchTerms = JSON.parse(
-                        data.candidates[0].content.parts[0].text
-                            .replace(/```json/gi, '')
-                            .replace(/```/g, '')
-                            .trim()
-                    ).map(t => t.trim()).filter(t => t.length >= 3);
+                    const rawText = data.candidates[0].content.parts.map(p => p.text || "").join("").replace(/```json/gi, '').replace(/```/g, '').trim();
+                    activeAISearchTerms = JSON.parse(rawText).map(t => normalizar(t).trim()).filter(t => t.length >= 3);
 
                     input.value = "";
                     input.placeholder = `✨ IA activa para: "${originalText}".`;
@@ -628,16 +874,18 @@
                     input.value = originalText;
                 }
             } catch (e) {
-    console.error("Detalle error IA:", e);
-    showToast("Error: " + e.message, "error");
-    input.disabled = false;
-    input.value = originalText; // en processAIImage deja ""
-}
+                clearTimeout(timeoutId);
+                console.error("Detalle error IA:", e);
+                showToast(e.name === 'AbortError' ? "La IA tardó demasiado" : "Error: " + e.message, "error");
+                input.disabled = false;
+                input.value = originalText;
+            }
         }
 
         function clearAISearch() {
             activeAISearchTerms = []; document.getElementById('aiActiveBanner').classList.add('hidden');
-            const i = document.getElementById('searchInput'); i.value = ""; i.placeholder = "Nombre, síntoma o componente...";
+            const i = document.getElementById('searchInput'); i.value = ""; i.placeholder = "Nombre, principio, código interno o barras...";
+            document.getElementById('btnClearInput').classList.add('hidden');
             const btnWand = document.getElementById('btnWand'); btnWand.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-lg"></i>';
             btnWand.classList.remove('bg-red-500', 'hover:bg-red-600'); btnWand.classList.add('bg-spBlueDark', 'hover:bg-spBlue');
             currentPage = 1; applyFilters();
@@ -658,8 +906,8 @@
                 const img = new Image();
                 img.onload = async function() {
                     const canvas = document.createElement('canvas'); 
-                    const scale = 800 / img.width; 
-                    canvas.width = 800; 
+                    const scale = Math.min(1, 800 / img.width); 
+                    canvas.width = img.width * scale; 
                     canvas.height = img.height * scale;
                     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
@@ -673,20 +921,23 @@
                                         { text: "Eres experto farmacéutico. Extrae el nombre comercial de la caja en esta imagen. Dame 3 variaciones. Devuelve UNICAMENTE un array JSON puro de strings. Ej: [\"U.CARE\", \"U CARE CREMA\"]" },
                                         { inlineData: { mimeType: "image/jpeg", data: canvas.toDataURL('image/jpeg', 0.8).split(',')[1] } }
                                     ]
-                                }]
+                                }],
+                                generationConfig: { responseMimeType: "application/json" }
                             })
                         });
                         const data = await res.json(); 
                         input.disabled = false;
 
                         if (data.error) {
-                            showToast("Error de IA: " + (data.error.message || "Consulta rechazada"), "error");
+                            console.error("Error IA foto:", data.error);
+                            showToast("Error de IA al leer imagen", "error");
                             input.value = "";
                             return;
                         }
 
                         if (data.candidates?.length > 0) {
-                            const sug = JSON.parse(data.candidates[0].content.parts[0].text.replace(/```json/gi, '').replace(/```/g, '').trim());
+                            const rawText = data.candidates[0].content.parts.map(p => p.text || "").join("").replace(/```json/gi, '').replace(/```/g, '').trim();
+                            const sug = JSON.parse(rawText);
                             const list = document.getElementById('aiSuggestionsList'); 
                             list.innerHTML = '';
                             sug.forEach(s => {
@@ -704,11 +955,11 @@
                             input.value = "";
                         }
                     } catch (e) {
-    console.error("Detalle error IA:", e);
-    showToast("Error: " + e.message, "error");
-    input.disabled = false;
-    input.value = ""; // en processAIImage deja ""
-}
+                        console.error("Detalle error IA:", e);
+                        showToast("Error: " + e.message, "error");
+                        input.disabled = false;
+                        input.value = "";
+                    }
                 };
                 img.src = e.target.result;
             };
