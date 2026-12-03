@@ -39,7 +39,7 @@
         #reader video { object-fit: cover; }
     </style>
 </head>
-<body class="flex flex-col min-h-screen pb-24 bg-fixed bg-center bg-cover" style="background-image: linear-gradient(rgba(255, 255, 255, 0.65), rgba(244, 247, 246, 0.95)), url('fondo-farmacia.jpg');">
+<body class="flex flex-col min-h-screen pb-28 bg-fixed bg-center bg-cover" style="background-image: linear-gradient(rgba(255, 255, 255, 0.65), rgba(244, 247, 246, 0.95)), url('fondo-farmacia.jpg');">
     
     <div id="toastContainer" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -61,7 +61,13 @@
                 <div class="hidden md:flex items-center">
                     <i class="fa-solid fa-location-dot text-spBlueDark mr-2"></i> Covadonga 316, Cañete.
                 </div>
-                <!-- Botón Ajustes (Stock físico opcional) -->
+                <!-- Botón Cotizaciones / Boletas -->
+                <button onclick="toggleCart()" class="bg-spBlueDark hover:bg-spBlue text-white px-3 h-10 rounded-xl font-bold shadow-sm transition flex items-center gap-2 text-xs sm:text-sm" title="Ver cotizaciones y boletas">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span id="headerQuoteName" class="hidden sm:inline">Boleta 1</span>
+                    <span id="headerQuoteCount" class="bg-amber-400 text-gray-900 text-xs font-black px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+                <!-- Botón Ajustes -->
                 <button onclick="openSettingsModal()" class="w-10 h-10 rounded-xl bg-gray-100/80 hover:bg-blue-50 text-gray-500 hover:text-spBlueDark transition flex items-center justify-center border border-gray-200/70" title="Ajustes de visualización">
                     <i class="fa-solid fa-sliders text-lg"></i>
                 </button>
@@ -102,7 +108,6 @@
                         </button>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <!-- 1. Botón de búsqueda normal -->
                         <button onclick="executeImmediateSearch()" class="bg-spBlue text-white px-3 h-10 rounded-xl hover:bg-spBlueDark shadow-md transition flex items-center justify-center gap-1.5 font-bold text-sm" title="Buscar ahora">
                             <i class="fa-solid fa-magnifying-glass"></i>
                             <span class="hidden sm:inline">Buscar</span>
@@ -154,7 +159,7 @@
             <span class="font-semibold text-base text-spBlueDark text-center">Conectando con bases de datos...<br><span class="text-xs text-gray-500 font-normal">Leyendo inventario local</span></span>
         </div>
 
-        <!-- ADVERTENCIA DE STOCK FÍSICO (Solo visible si el usuario lo activa en Ajustes) -->
+        <!-- ADVERTENCIA DE STOCK FÍSICO -->
         <div id="stockWarningBanner" class="hidden mb-4 bg-amber-50/95 backdrop-blur-sm border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between gap-3 shadow-sm">
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-triangle-exclamation text-amber-500 text-base"></i>
@@ -163,12 +168,11 @@
             <button onclick="openSettingsModal()" class="text-amber-700 underline font-bold shrink-0">Ajustes</button>
         </div>
         
-        <!-- HEADER DE RESULTADOS CON FILTROS SEPARADOS -->
+        <!-- HEADER DE RESULTADOS -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 hidden gap-4" id="resultsHeader">
             <div class="text-sm text-gray-600 font-bold bg-white/80 backdrop-blur-sm px-4 py-2 rounded-lg shadow-sm border border-white/50 whitespace-nowrap" id="resultsCount"></div>
             
             <div class="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
-                <!-- Selector de Vistas -->
                 <div class="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl flex items-center p-1 shadow-sm shrink-0">
                     <button onclick="setView('grid')" id="btnViewGrid" class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-spBlueDark hover:bg-blue-50 transition" title="Vista Cuadrícula">
                         <i class="fa-solid fa-border-all text-lg"></i>
@@ -181,7 +185,6 @@
                     </button>
                 </div>
 
-                <!-- Filtro de Stock -->
                 <div class="flex items-center gap-2 shrink-0">
                     <label for="stockFilter" class="text-[10px] font-black text-gray-500 uppercase tracking-wider hidden sm:block">Stock:</label>
                     <select id="stockFilter" class="bg-white/90 backdrop-blur-sm border border-gray-200 text-spBlueDark text-sm rounded-xl focus:ring-spBlue focus:border-spBlue block px-3 py-2.5 shadow-sm font-bold outline-none cursor-pointer">
@@ -191,7 +194,6 @@
                     </select>
                 </div>
 
-                <!-- Filtro de Ordenar (con Art. 45 C y Precio por unidad) -->
                 <div class="flex items-center gap-2 shrink-0">
                     <label for="sortFilter" class="text-[10px] font-black text-gray-500 uppercase tracking-wider hidden sm:block">Ordenar:</label>
                     <select id="sortFilter" class="bg-white/90 backdrop-blur-sm border border-gray-200 text-spBlueDark text-sm rounded-xl focus:ring-spBlue focus:border-spBlue block px-3 py-2.5 shadow-sm font-bold outline-none cursor-pointer">
@@ -208,11 +210,31 @@
         <div id="productsGrid" class="grid gap-4"></div>
         <div id="pagination" class="flex justify-center items-center gap-2 mt-10 mb-8 flex-wrap"></div>
 
-        <!-- Nota legal Art. 45 C -->
         <p class="text-center text-[11px] text-gray-500 mt-8 max-w-3xl mx-auto">
             Lista de precios pública conforme al Art. 45 C del D.S. N° 466. El precio por unidad de medida corresponde al valor por dosis/unidad posológica, o por cada 100 ml en formas farmacéuticas líquidas.
         </p>
     </main>
+
+    <!-- MODAL ALTERNATIVAS / BIOEQUIVALENTES -->
+    <div id="alternativesModal" class="fixed inset-0 bg-black/75 z-[85] hidden flex-col justify-center items-center backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-amber-50 border-b border-amber-200 px-5 py-4 flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                    <div class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full mb-1">
+                        <i class="fa-solid fa-repeat"></i> Alternativas y Bioequivalentes
+                    </div>
+                    <h3 id="altModalTitle" class="text-base font-black text-gray-800 leading-tight truncate"></h3>
+                    <p id="altModalSubtitle" class="text-xs font-bold text-spBlueDark mt-0.5"></p>
+                </div>
+                <button onclick="closeAlternativesModal()" class="text-gray-400 hover:text-red-500 text-3xl font-bold leading-none">&times;</button>
+            </div>
+            <div id="altModalList" class="p-4 overflow-y-auto flex-grow space-y-2.5 bg-gray-50"></div>
+            <div class="p-3 bg-white border-t border-gray-200 flex justify-between items-center text-xs text-gray-500">
+                <span>Se muestran disponibles primero, ordenados por menor precio.</span>
+                <button onclick="closeAlternativesModal()" class="bg-spBlueDark hover:bg-spBlue text-white font-bold px-4 py-2 rounded-xl transition">Cerrar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL AJUSTES -->
     <div id="settingsModal" class="fixed inset-0 bg-black/70 z-[90] hidden flex-col justify-center items-center backdrop-blur-sm p-4">
@@ -241,34 +263,57 @@
         </div>
     </div>
 
-    <!-- BARRA FLOTANTE CARRITO -->
-    <div id="floatingCart" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] z-50 transform translate-y-full transition-transform duration-300">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex flex-col">
-                <span class="text-xs text-gray-500 font-bold uppercase">Total Cotización</span>
-                <span id="floatingTotal" class="text-2xl font-black text-spBlueDark">$0</span>
+    <!-- BARRA FLOTANTE CARRITO (CON SELECTOR RÁPIDO DE BOLETAS) -->
+    <div id="floatingCart" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.08)] z-50 transform translate-y-full transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 flex justify-between items-center gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-1.5">
+                        <span id="floatingQuoteLabel" class="text-[11px] font-black uppercase bg-blue-100 text-spBlueDark px-2 py-0.5 rounded-md">Boleta 1</span>
+                        <button onclick="createNewQuote()" class="text-[11px] font-bold text-spBlueDark hover:text-spBlue bg-gray-100 hover:bg-blue-50 px-2 py-0.5 rounded-md border border-gray-200 transition" title="Crear nueva boleta separada">
+                            <i class="fa-solid fa-plus"></i> Nueva
+                        </button>
+                    </div>
+                    <span id="floatingTotal" class="text-2xl font-black text-spBlueDark leading-tight mt-0.5">$0</span>
+                </div>
             </div>
-            <button onclick="toggleCart()" class="bg-spBlueDark hover:bg-spBlue text-white px-6 py-3 rounded-xl font-bold shadow-md transition flex items-center gap-2">
-                <i class="fa-solid fa-calculator"></i> Ver Detalle (<span id="floatingCount">0</span>)
+            <button onclick="toggleCart()" class="bg-spBlueDark hover:bg-spBlue text-white px-5 py-3 rounded-xl font-bold shadow-md transition flex items-center gap-2 shrink-0 text-sm sm:text-base">
+                <i class="fa-solid fa-calculator"></i> Ver Boletas (<span id="floatingCount">0</span>)
             </button>
         </div>
     </div>
 
-    <!-- MODAL CARRITO -->
+    <!-- MODAL CARRITO CON PESTAÑAS DE BOLETAS -->
     <div id="cartModal" class="fixed inset-0 bg-black/60 z-[60] hidden opacity-0 flex justify-end backdrop-blur-sm">
-        <div class="modal-content w-full md:w-[400px] bg-gray-50 h-full flex flex-col transform translate-x-full">
+        <div class="modal-content w-full md:w-[440px] bg-gray-50 h-full flex flex-col transform translate-x-full">
             <div class="bg-white px-5 py-4 flex justify-between items-center border-b border-gray-100 shadow-sm">
-                <h2 class="text-xl font-extrabold text-gray-800"><i class="fa-solid fa-receipt text-spBlueDark mr-2"></i> Tu Cotización</h2>
+                <h2 class="text-xl font-extrabold text-gray-800"><i class="fa-solid fa-receipt text-spBlueDark mr-2"></i> Cotizaciones</h2>
                 <button onclick="toggleCart()" class="text-gray-400 hover:text-red-500 transition text-2xl">&times;</button>
             </div>
+
+            <!-- Pestañas de Boleta 1, Boleta 2, + Nueva -->
+            <div class="bg-white border-b border-gray-200 px-3 py-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="quoteTabsContainer"></div>
+
+            <!-- Items de la boleta activa -->
             <div id="cartItems" class="flex-grow overflow-y-auto p-4 flex flex-col gap-3"></div>
+
+            <!-- Resumen y acciones -->
             <div class="bg-white border-t border-gray-200 p-5 shadow-[0_-4px_10px_rgba(0,0,0,0.02)]">
-                <div class="flex justify-between items-end mb-4">
-                    <span class="text-gray-500 font-bold">Total a Pagar:</span>
+                <div class="flex justify-between items-end mb-1">
+                    <span class="text-gray-500 font-bold text-sm">Total <span id="cartActiveName">Boleta 1</span>:</span>
                     <span id="cartTotal" class="text-3xl font-black text-spBlueDark">$0</span>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="clearCart()" class="bg-red-50 text-red-500 hover:bg-red-100 px-4 py-3 rounded-xl font-bold transition w-full border border-red-100">Vaciar Cotización</button>
+                <div id="grandTotalRow" class="hidden flex justify-between items-center text-xs font-bold text-gray-500 mb-3 pt-1 border-t border-gray-100">
+                    <span>Suma total de todas las boletas:</span>
+                    <span id="grandTotalValue" class="text-gray-800 font-black">$0</span>
+                </div>
+                <div class="flex gap-2 mt-3">
+                    <button onclick="clearActiveQuote()" class="bg-red-50 text-red-500 hover:bg-red-100 px-4 py-3 rounded-xl font-bold transition flex-1 border border-red-100 text-sm">
+                        Vaciar esta boleta
+                    </button>
+                    <button onclick="createNewQuote()" class="bg-blue-50 text-spBlueDark hover:bg-spBlueDark hover:text-white px-4 py-3 rounded-xl font-bold transition border border-blue-200 text-sm">
+                        <i class="fa-solid fa-plus mr-1"></i> Otra boleta
+                    </button>
                 </div>
             </div>
         </div>
@@ -303,7 +348,7 @@
         
         let allProducts = [];
         let filteredProducts = [];
-        let cart = [];
+        let principioMap = {}; // Mapa rápido para botón de Alternativas
         let imagenesBD = {}; 
         let currentPage = 1;
         const itemsPerPage = 24; 
@@ -316,6 +361,74 @@
         let showExactStock = localStorage.getItem('sp_show_exact_stock') === 'true';
         let searchDebounce = null;
 
+        // ==========================================
+        // SISTEMA DE MÚLTIPLES COTIZACIONES (BOLETAS)
+        // ==========================================
+        let quotes = [];
+        let activeQuoteId = null;
+
+        function initQuotes() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('sp_quotes_v1') || 'null');
+                if (Array.isArray(saved) && saved.length > 0) quotes = saved;
+            } catch (e) {}
+            if (quotes.length === 0) {
+                quotes = [{ id: 'q_1', name: 'Boleta 1', items: [] }];
+            }
+            const savedActive = localStorage.getItem('sp_active_quote_v1');
+            activeQuoteId = quotes.some(q => q.id === savedActive) ? savedActive : quotes[0].id;
+            updateCartUI();
+        }
+
+        function saveQuotes() {
+            localStorage.setItem('sp_quotes_v1', JSON.stringify(quotes));
+            localStorage.setItem('sp_active_quote_v1', activeQuoteId);
+        }
+
+        function getActiveQuote() {
+            return quotes.find(q => q.id === activeQuoteId) || quotes[0];
+        }
+
+        function createNewQuote() {
+            const nextNum = quotes.length + 1;
+            const newId = 'q_' + Date.now();
+            quotes.push({ id: newId, name: `Boleta ${nextNum}`, items: [] });
+            activeQuoteId = newId;
+            saveQuotes();
+            updateCartUI();
+            renderPage();
+            if (!document.getElementById('cartModal').classList.contains('hidden')) renderCartModal();
+            showToast(`Creada y activada: Boleta ${nextNum}`);
+        }
+
+        function switchQuote(id) {
+            activeQuoteId = id;
+            saveQuotes();
+            updateCartUI();
+            renderPage();
+            renderCartModal();
+        }
+
+        function deleteQuote(id, event) {
+            if (event) event.stopPropagation();
+            if (quotes.length <= 1) {
+                clearActiveQuote();
+                return;
+            }
+            const idx = quotes.findIndex(q => q.id === id);
+            if (idx === -1) return;
+            const removedName = quotes[idx].name;
+            quotes.splice(idx, 1);
+            if (activeQuoteId === id) {
+                activeQuoteId = quotes[Math.max(0, idx - 1)].id;
+            }
+            saveQuotes();
+            updateCartUI();
+            renderPage();
+            renderCartModal();
+            showToast(`${removedName} eliminada`, 'error');
+        }
+
         // Normalización rápida sin tildes
         function normalizar(str) {
             return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -324,7 +437,6 @@
         window.onload = () => {
             const searchEl = document.getElementById('searchInput');
 
-            // Búsqueda fluida con debounce de 150ms
             searchEl.addEventListener('input', () => {
                 document.getElementById('btnClearInput').classList.toggle('hidden', !searchEl.value.trim());
                 clearTimeout(searchDebounce);
@@ -345,6 +457,7 @@
             document.getElementById('stockFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
             document.getElementById('sortFilter').addEventListener('change', () => { currentPage = 1; applyFilters(); });
 
+            initQuotes();
             syncStockBanner();
             cargarBasesDeDatos();
         };
@@ -391,7 +504,7 @@
         }
 
         // ==========================================
-        // MANEJO DE VISTAS 
+        // MANEJO DE VISTAS Y TOASTS
         // ==========================================
         function setView(view) {
             currentView = view;
@@ -424,10 +537,8 @@
             const upper = (nombre || "").toUpperCase();
             const labUpper = (lab || "").toUpperCase();
 
-            // Bioequivalente (h)
             const esBioequivalente = /\(B\.?E\.?\)|\bB\.E\.?\b|BIOEQUIVALENTE/.test(upper) || labUpper.includes("BIOEQUIVALENTE");
 
-            // Principio activo (a): usa columna CSV o rescata texto entre paréntesis
             let principio = (principioCSV || "").trim();
             if (!principio) {
                 const parenMatch = upper.match(/\(([A-ZÁÉÍÓÚÑ\s\/\+\-]{4,40})\)/);
@@ -436,11 +547,9 @@
                 }
             }
 
-            // Dosis por forma farmacéutica (b)
             const dosisMatch = upper.match(/\b\d+(?:[.,]\d+)?(?:\s*\/\s*\d+(?:[.,]\d+)?)?\s*(?:MG|MCG|UG|G|GR|UI|%|ML\/ML)\b/);
             const dosis = dosisMatch ? dosisMatch[0].replace(/\s+/g, "") : "";
 
-            // Presentación (e) y Precio por unidad de medida (g)
             let presentacion = "";
             let precioUnidadTexto = "";
             let precioUnidadValor = Infinity;
@@ -472,7 +581,6 @@
         }
 
         async function cargarBasesDeDatos() {
-            // Auto-detecta delimitador (funciona tanto con ";" como con ",")
             const fetchCSV = (url) => new Promise((resolve) => {
                 try {
                     Papa.parse(url, { download: true, header: false, skipEmptyLines: true, complete: (results) => resolve(results.data), error: () => resolve([]) });
@@ -536,6 +644,8 @@
             let idxCvSku = headers.indexOf("CV_SKU");
 
             let tempProducts = [];
+            principioMap = {};
+
             for (let i = headerRowIndex + 1; i < rawDataMaestro.length; i++) {
                 const row = rawDataMaestro[i];
                 if (!row || row.length < 3) continue;
@@ -553,12 +663,12 @@
                 if (nombre && !isNaN(precio) && precio > 0) {
                     const meta = analizarArt45C(nombre, labName, precio, principioCSV);
                     const nombreNorm = normalizar(nombre);
-                    const principioNorm = normalizar(meta.principio);
+                    const principioNorm = normalizar(meta.principio).trim();
                     const labNorm = normalizar(labName);
                     const codigoNorm = normalizar(codigoInterno);
                     const barcodeNorm = normalizar(codigoBarras);
 
-                    tempProducts.push({
+                    const prodObj = {
                         id: "p_" + i,
                         lab: labName,
                         nombre: nombre,
@@ -572,7 +682,15 @@
                         nombreNorm,
                         principioNorm,
                         searchable: `${nombreNorm} ${labNorm} ${principioNorm} ${codigoNorm} ${barcodeNorm}`
-                    });
+                    };
+
+                    tempProducts.push(prodObj);
+
+                    // Índice rápido por principio activo para alternativas
+                    if (principioNorm.length >= 3) {
+                        if (!principioMap[principioNorm]) principioMap[principioNorm] = [];
+                        principioMap[principioNorm].push(prodObj);
+                    }
                 }
             }
             allProducts = tempProducts;
@@ -631,10 +749,86 @@
             renderPage();
         }
 
+        // ==========================================
+        // MODAL DE ALTERNATIVAS / BIOEQUIVALENTES
+        // ==========================================
+        function openAlternativesModal(productId) {
+            const baseProd = allProducts.find(p => p.id === productId);
+            if (!baseProd || !baseProd.principioNorm) return;
+
+            const alts = (principioMap[baseProd.principioNorm] || [])
+                .filter(p => p.id !== baseProd.id)
+                .sort((a, b) => {
+                    if (a.disponible !== b.disponible) return a.disponible ? -1 : 1;
+                    return a.precio - b.precio;
+                });
+
+            document.getElementById('altModalTitle').textContent = baseProd.nombre;
+            document.getElementById('altModalSubtitle').textContent = `Principio activo: ${baseProd.principio} · ${alts.length} alternativa${alts.length === 1 ? '' : 's'} en catálogo`;
+
+            const list = document.getElementById('altModalList');
+            const activeQuote = getActiveQuote();
+
+            if (alts.length === 0) {
+                list.innerHTML = `<p class="text-center text-sm text-gray-500 py-8">No se encontraron otras alternativas registradas con este principio activo.</p>`;
+            } else {
+                list.innerHTML = alts.map(alt => {
+                    const qty = activeQuote.items.find(i => i.id === alt.id)?.cantidad || 0;
+                    const stockTxt = alt.disponible
+                        ? `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase"><i class="fa-solid fa-check"></i> ${showExactStock ? 'Stock: ' + alt.stock : 'Disponible'}</span>`
+                        : `<span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">Agotado</span>`;
+
+                    const beTxt = alt.esBioequivalente
+                        ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-extrabold">B.E.</span>`
+                        : '';
+
+                    const sameDoseTxt = (alt.dosis && baseProd.dosis && alt.dosis === baseProd.dosis)
+                        ? `<span class="bg-blue-100 text-spBlueDark px-1.5 py-0.5 rounded text-[10px] font-bold">Misma dosis</span>`
+                        : '';
+
+                    const actionBtn = alt.disponible
+                        ? (qty > 0
+                            ? `<span class="text-xs font-black text-spBlueDark bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg">En ${activeQuote.name}: ${qty}</span>`
+                            : `<button onclick="addToCart('${alt.id}', '${alt.nombre.replace(/'/g, "\\'")}', ${alt.precio}); openAlternativesModal('${baseProd.id}')" class="bg-spBlueDark hover:bg-spBlue text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shrink-0"><i class="fa-solid fa-plus mr-1"></i>Agregar</button>`)
+                        : `<span class="text-[11px] font-bold text-gray-400">Sin stock</span>`;
+
+                    return `
+                    <div class="bg-white rounded-xl p-3 border ${alt.disponible ? 'border-gray-200' : 'border-red-100 opacity-75'} shadow-sm flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="text-[10px] font-black text-gray-400 uppercase">${alt.lab}</span>
+                                ${stockTxt}
+                                ${beTxt}
+                                ${sameDoseTxt}
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-gray-800 leading-snug">${alt.nombre}</p>
+                            ${alt.precioUnidadTexto ? `<p class="text-[11px] font-semibold text-gray-500 mt-0.5">${alt.precioUnidadTexto}</p>` : ''}
+                        </div>
+                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                            <span class="text-lg font-black ${alt.disponible ? 'text-spBlueDark' : 'text-red-400'} leading-none">${clpFmt.format(alt.precio)}</span>
+                            ${actionBtn}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+
+            document.getElementById('alternativesModal').classList.remove('hidden');
+            document.getElementById('alternativesModal').classList.add('flex');
+        }
+
+        function closeAlternativesModal() {
+            document.getElementById('alternativesModal').classList.add('hidden');
+            document.getElementById('alternativesModal').classList.remove('flex');
+        }
+
+        // ==========================================
+        // RENDERIZADO DE TARJETAS
+        // ==========================================
         function renderPage() {
             const grid = document.getElementById('productsGrid');
             const totalItems = filteredProducts.length;
             const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const activeQuote = getActiveQuote();
             
             document.getElementById('resultsCount').innerHTML = `Mostrando ${totalItems.toLocaleString('es-CL')} productos`;
             grid.innerHTML = '';
@@ -654,7 +848,7 @@
             }
 
             filteredProducts.slice((currentPage - 1) * itemsPerPage, (currentPage - 1) * itemsPerPage + itemsPerPage).forEach(item => {
-                const qtyInCart = cart.find(c => c.id === item.id)?.cantidad || 0;
+                const qtyInCart = activeQuote.items.find(c => c.id === item.id)?.cantidad || 0;
                 const card = document.createElement('div');
                 
                 let stockText = showExactStock ? `Stock: ${item.stock}` : 'Disponible';
@@ -664,6 +858,12 @@
 
                 let beBadge = item.esBioequivalente
                     ? `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border border-amber-300"><i class="fa-solid fa-certificate text-amber-500 mr-0.5"></i> B.E.</span>`
+                    : '';
+
+                // Botoncito amarillo de Alternativas (solo si existen otros productos con el mismo principio activo)
+                const altCount = item.principioNorm && principioMap[item.principioNorm] ? principioMap[item.principioNorm].length - 1 : 0;
+                let altButtonHtml = altCount > 0
+                    ? `<button onclick="openAlternativesModal('${item.id}')" class="bg-amber-400 hover:bg-amber-500 text-amber-950 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase shadow-sm transition inline-flex items-center gap-1 cursor-pointer" title="Ver alternativas y bioequivalentes"><i class="fa-solid fa-repeat"></i> Alternativas (${altCount})</button>`
                     : '';
                 
                 let btnClasses = currentView === 'list' ? 'w-full py-2 sm:py-2' : 'w-full mt-3 py-2';
@@ -715,7 +915,7 @@
                         ${imagenHtml} 
                         <h3 class="${titleSize} font-bold ${textColorTitle} mb-2 leading-snug texto-ajustable pl-1">${item.nombre}</h3>
                         <div class="pl-1 flex-grow flex flex-col gap-1.5 mb-2">
-                            ${principioDisplay}
+                            <div class="flex flex-wrap items-center gap-1.5">${principioDisplay}${altButtonHtml}</div>
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-gray-400 mt-auto">
                                 ${codigoInternoHtml}
                                 ${primaryBarcode ? `<span class="font-mono"><i class="fa-solid fa-barcode"></i> ${primaryBarcode}</span>` : ''}
@@ -741,6 +941,7 @@
                                     <span class="text-[10px] font-black text-gray-500 uppercase tracking-wider truncate">${item.lab}</span>
                                     ${stockBadge}
                                     ${beBadge}
+                                    ${altButtonHtml}
                                 </div>
                                 <h3 class="text-base md:text-lg font-bold ${textColorTitle} truncate" title="${item.nombre}">${item.nombre}</h3>
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
@@ -767,33 +968,141 @@
         }
 
         // ==========================================
-        // CARRITO Y PAGINACIÓN
+        // FUNCIONES DE CARRITO / BOLETAS
         // ==========================================
-        function addToCart(id, nombre, precio) { cart.push({ id, nombre, precio, cantidad: 1 }); updateCartUI(); renderPage(); showToast("Producto agregado"); }
-        function updateQty(id, change) { let i = cart.findIndex(c => c.id === id); if(i > -1) { cart[i].cantidad += change; if(cart[i].cantidad <= 0) { cart.splice(i, 1); showToast("Producto eliminado", "error"); } } updateCartUI(); renderPage(); renderCartModal(); }
-        function clearCart() { cart = []; updateCartUI(); renderPage(); toggleCart(); showToast("Cotización vaciada", "error"); }
+        function addToCart(id, nombre, precio) {
+            const q = getActiveQuote();
+            const existing = q.items.find(c => c.id === id);
+            if (existing) existing.cantidad++;
+            else q.items.push({ id, nombre, precio, cantidad: 1 });
+            saveQuotes();
+            updateCartUI();
+            renderPage();
+            showToast(`Agregado a ${q.name}`);
+        }
+
+        function updateQty(id, change) {
+            const q = getActiveQuote();
+            const i = q.items.findIndex(c => c.id === id);
+            if (i > -1) {
+                q.items[i].cantidad += change;
+                if (q.items[i].cantidad <= 0) {
+                    q.items.splice(i, 1);
+                    showToast("Producto eliminado", "error");
+                }
+            }
+            saveQuotes();
+            updateCartUI();
+            renderPage();
+            renderCartModal();
+        }
+
+        function clearActiveQuote() {
+            const q = getActiveQuote();
+            q.items = [];
+            saveQuotes();
+            updateCartUI();
+            renderPage();
+            renderCartModal();
+            showToast(`${q.name} vaciada`, "error");
+        }
         
         function updateCartUI() {
-            let tItems = 0, tMoney = 0; cart.forEach(i => { tItems += i.cantidad; tMoney += (i.precio * i.cantidad); });
-            document.getElementById('floatingCount').innerText = tItems; document.getElementById('floatingTotal').innerText = clpFmt.format(tMoney); document.getElementById('cartTotal').innerText = clpFmt.format(tMoney);
+            const q = getActiveQuote();
+            let activeItems = 0, activeMoney = 0;
+            q.items.forEach(i => { activeItems += i.cantidad; activeMoney += (i.precio * i.cantidad); });
+
+            let allQuotesItems = 0;
+            quotes.forEach(qt => qt.items.forEach(i => allQuotesItems += i.cantidad));
+
+            document.getElementById('headerQuoteName').innerText = q.name;
+            document.getElementById('headerQuoteCount').innerText = activeItems;
+            document.getElementById('floatingQuoteLabel').innerText = q.name;
+            document.getElementById('floatingCount').innerText = activeItems;
+            document.getElementById('floatingTotal').innerText = clpFmt.format(activeMoney);
+            document.getElementById('cartActiveName').innerText = q.name;
+            document.getElementById('cartTotal').innerText = clpFmt.format(activeMoney);
+
             const fc = document.getElementById('floatingCart');
-            if(tItems > 0) fc.classList.remove('translate-y-full'); else { fc.classList.add('translate-y-full'); if(!document.getElementById('cartModal').classList.contains('hidden')) toggleCart(); }
+            if (allQuotesItems > 0 || quotes.length > 1) {
+                fc.classList.remove('translate-y-full');
+            } else {
+                fc.classList.add('translate-y-full');
+            }
         }
         
         function toggleCart() {
             const m = document.getElementById('cartModal'), c = m.querySelector('.modal-content');
-            if(m.classList.contains('hidden')) { m.classList.remove('hidden'); renderCartModal(); setTimeout(() => { m.classList.remove('opacity-0'); c.classList.remove('translate-x-full'); }, 10); } 
-            else { m.classList.add('opacity-0'); c.classList.add('translate-x-full'); setTimeout(() => m.classList.add('hidden'), 300); }
+            if (m.classList.contains('hidden')) {
+                m.classList.remove('hidden');
+                renderCartModal();
+                setTimeout(() => { m.classList.remove('opacity-0'); c.classList.remove('translate-x-full'); }, 10);
+            } else {
+                m.classList.add('opacity-0');
+                c.classList.add('translate-x-full');
+                setTimeout(() => m.classList.add('hidden'), 300);
+            }
         }
         
         function renderCartModal() {
-            const cont = document.getElementById('cartItems'); cont.innerHTML = '';
-            if(cart.length === 0) { cont.innerHTML = `<div class="text-center py-10 text-gray-400"><p>Tu cotización está vacía</p></div>`; return; }
-            cart.forEach(item => {
-                const div = document.createElement('div'); div.className = "bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center";
-                div.innerHTML = `<div class="flex-grow pr-2"><h4 class="text-sm font-bold text-gray-800 leading-tight texto-ajustable mb-1">${item.nombre}</h4><div class="text-xs font-bold text-spBlueDark">${clpFmt.format(item.precio)} c/u</div></div><div class="flex flex-col items-end gap-1"><div class="font-black text-gray-800">${clpFmt.format(item.precio * item.cantidad)}</div><div class="flex items-center bg-white border border-gray-200 rounded-lg overflow-hidden"><button onclick="updateQty('${item.id}', -1)" class="px-3 py-1 hover:bg-gray-100 text-gray-600 font-bold transition">-</button><span class="px-2 text-sm font-bold text-gray-800">${item.cantidad}</span><button onclick="updateQty('${item.id}', 1)" class="px-3 py-1 hover:bg-gray-100 text-gray-600 font-bold transition">+</button></div></div>`;
-                cont.appendChild(div);
-            });
+            // Render pestañas de boletas
+            const tabsCont = document.getElementById('quoteTabsContainer');
+            tabsCont.innerHTML = quotes.map(qt => {
+                const isActive = qt.id === activeQuoteId;
+                const count = qt.items.reduce((acc, i) => acc + i.cantidad, 0);
+                return `
+                <button onclick="switchQuote('${qt.id}')" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition border ${
+                    isActive
+                        ? 'bg-spBlueDark text-white border-spBlueDark shadow-sm'
+                        : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-blue-50 hover:text-spBlueDark'
+                }">
+                    <span>${qt.name}</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-amber-400 text-gray-900' : 'bg-white text-gray-600'}">${count}</span>
+                    ${quotes.length > 1 ? `<span onclick="deleteQuote('${qt.id}', event)" class="ml-0.5 opacity-70 hover:opacity-100 hover:text-red-300 text-sm leading-none" title="Eliminar boleta">&times;</span>` : ''}
+                </button>`;
+            }).join('') + `
+                <button onclick="createNewQuote()" class="shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-spBlueDark hover:bg-spBlue hover:text-white border border-blue-200 transition">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            `;
+
+            // Render items de la boleta activa
+            const q = getActiveQuote();
+            const cont = document.getElementById('cartItems');
+            cont.innerHTML = '';
+
+            if (q.items.length === 0) {
+                cont.innerHTML = `<div class="text-center py-12 text-gray-400"><i class="fa-solid fa-basket-shopping text-3xl mb-2 opacity-40"></i><p class="font-bold text-sm">${q.name} está vacía</p><p class="text-xs mt-1">Agrega productos desde el buscador.</p></div>`;
+            } else {
+                q.items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = "bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center";
+                    div.innerHTML = `
+                        <div class="flex-grow pr-2">
+                            <h4 class="text-sm font-bold text-gray-800 leading-tight texto-ajustable mb-1">${item.nombre}</h4>
+                            <div class="text-xs font-bold text-spBlueDark">${clpFmt.format(item.precio)} c/u</div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1">
+                            <div class="font-black text-gray-800">${clpFmt.format(item.precio * item.cantidad)}</div>
+                            <div class="flex items-center bg-white border border-gray-200 rounded-lg overflow-hidden">
+                                <button onclick="updateQty('${item.id}', -1)" class="px-3 py-1 hover:bg-gray-100 text-gray-600 font-bold transition">-</button>
+                                <span class="px-2 text-sm font-bold text-gray-800">${item.cantidad}</span>
+                                <button onclick="updateQty('${item.id}', 1)" class="px-3 py-1 hover:bg-gray-100 text-gray-600 font-bold transition">+</button>
+                            </div>
+                        </div>`;
+                    cont.appendChild(div);
+                });
+            }
+
+            // Total general si hay más de 1 boleta
+            const grandTotalRow = document.getElementById('grandTotalRow');
+            if (quotes.length > 1) {
+                const grandTotal = quotes.reduce((acc, qt) => acc + qt.items.reduce((s, i) => s + i.precio * i.cantidad, 0), 0);
+                document.getElementById('grandTotalValue').innerText = clpFmt.format(grandTotal);
+                grandTotalRow.classList.remove('hidden');
+            } else {
+                grandTotalRow.classList.add('hidden');
+            }
         }
         
         function renderPagination(totalPages) {
